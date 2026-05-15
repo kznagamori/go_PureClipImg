@@ -172,17 +172,21 @@ Google Chrome で画像を右クリックして「画像をコピー」した場
 - `SetClipboardData`
 - `EmptyClipboard`
 - `RegisterClipboardFormatW`
+- `GetConsoleWindow`
 - `GlobalLock`
 - `GlobalUnlock`
 - `GlobalSize`
 - `GlobalAlloc`
 - `GlobalFree`
+- `RtlMoveMemory`
 
 ### 8.2 Go パッケージ
 
-利用候補:
+初期実装で利用するパッケージ:
 
-- `golang.org/x/sys/windows`
+- 標準ライブラリ `syscall`
+
+将来、Windows API 呼び出しの型安全性や保守性を高める必要が出た場合は、`golang.org/x/sys/windows` の利用を検討する。
 
 ### 8.3 データコピー方針
 

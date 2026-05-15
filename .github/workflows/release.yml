@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          go build -trimpath -ldflags="-s -w" -o dist\go_PureClipImg.exe .
+        env:
+          GOOS: windows
+          GOARCH: amd64
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $zip = "go_PureClipImg_${tag}_windows_amd64.zip"
+
+          New-Item -ItemType Directory -Path release -Force | Out-Null
+          Copy-Item dist\go_PureClipImg.exe release\go_PureClipImg.exe
+          Copy-Item README.md release\README.md
+          Copy-Item LICENSE release\LICENSE
+
+          Push-Location release
+          Compress-Archive -Path go_PureClipImg.exe, README.md, LICENSE -DestinationPath "..\$zip" -Force
+          Pop-Location
+
+          "ZIP_PATH=$zip" >> $env:GITHUB_ENV
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "$env:ZIP_PATH" --title "${{ github.ref_name }}" --notes "Release ${{ github.ref_name }}"
