@@ -7,6 +7,9 @@
 *.dll
 *.so
 *.dylib
+*.zip
+dist/
+release/
 
 # Test binary, built with `go test -c`
 *.test
@@ -23,6 +26,9 @@ profile.cov
 # Go workspace file
 go.work
 go.work.sum
+
+# Local Go build cache used by sandboxed runs
+.gocache/
 
 # env file
 .env
